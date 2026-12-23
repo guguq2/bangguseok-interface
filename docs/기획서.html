@@ -1,0 +1,384 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>방구석오인페 기획서</title>
+<style>
+:root{
+  --bg:#f4f4f2; --panel:#ffffff; --panel2:#ecece9; --line:#d6d6d1; --text:#1c1c1a; --sub:#5f5f5a;
+  --accent:#1f7a6d; --accent-ink:#ffffff; --accent-soft:#dcebe8;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#161715; --panel:#202220; --panel2:#2a2c29; --line:#3a3d39; --text:#ecece8; --sub:#a4a49d;
+    --accent:#4fb3a3; --accent-ink:#0f1a18; --accent-soft:#25403b;
+  }
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--bg)}
+body{background:var(--bg);color:var(--text);font-family:"Pretendard","Malgun Gothic","Apple SD Gothic Neo",sans-serif;font-size:16px;line-height:1.65;-webkit-text-size-adjust:100%}
+.wrap{max-width:960px;margin:0 auto;padding:0 16px 64px}
+header{padding:48px 0 24px;border-bottom:1px solid var(--line)}
+header .tag{font-size:13px;color:var(--sub);letter-spacing:.02em}
+h1{font-size:36px;line-height:1.25;margin:6px 0 8px}
+header p{font-size:18px;color:var(--text)}
+section{padding:40px 0 8px}
+h2{font-size:22px;line-height:1.35;margin-bottom:6px}
+.lead{color:var(--sub);margin-bottom:20px}
+.cap{font-size:14px;color:var(--sub);text-align:center;margin-top:10px}
+
+/* flow */
+.flow{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:20px}
+.row-label{font-size:13px;font-weight:700;color:var(--sub);margin-bottom:10px}
+.chain{display:flex;align-items:stretch;justify-content:center;gap:8px;flex-wrap:nowrap}
+.node{flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:12px 8px;border:1px solid var(--line);border-radius:8px;background:var(--panel2);font-size:14px;line-height:1.35}
+.node.key{background:var(--accent-soft);border-color:var(--accent)}
+.node.end{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:700}
+.inputs{flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:8px}
+.inputs .node{flex:1 1 auto}
+.arr{flex:0 0 auto;display:flex;align-items:center;color:var(--sub);font-size:16px}
+.chain + .row-label{margin-top:22px}
+.note{margin-top:14px;font-size:14px;color:var(--sub);text-align:center}
+
+/* app window mock */
+.win{background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden;max-width:620px;margin:0 auto}
+.tb{display:flex;align-items:center;justify-content:space-between;height:36px;padding:0 12px;background:var(--panel2);border-bottom:1px solid var(--line);font-size:13px;color:var(--sub)}
+.tb b{color:var(--text);font-weight:600}
+.body{padding:16px;display:flex;flex-direction:column;gap:12px}
+.plate{border:1px solid var(--line);border-radius:8px;padding:16px;background:var(--bg)}
+.plate h4{font-size:13px;color:var(--sub);font-weight:600;margin-bottom:12px;text-align:center}
+.seg{display:flex;gap:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;max-width:420px;margin:0 auto}
+.seg div{flex:1 1 0;display:flex;align-items:center;justify-content:center;height:64px;font-size:22px;font-weight:700;background:var(--panel);color:var(--sub);line-height:1}
+.seg div.on{background:var(--accent);color:var(--accent-ink)}
+.seg small{font-size:12px;font-weight:500;margin-left:8px}
+.stat{display:grid;grid-template-columns:1fr auto;gap:8px 16px;align-items:center;max-width:420px;margin:14px auto 0;font-size:14px}
+.meter{height:10px;border-radius:5px;background:var(--panel2);position:relative;overflow:hidden;border:1px solid var(--line)}
+.meter i{position:absolute;left:0;top:0;bottom:0;background:var(--accent)}
+.val{font-variant-numeric:tabular-nums;text-align:right;min-width:64px}
+.song{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap}
+.song .t{font-weight:700;text-align:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;height:36px;min-width:36px;padding:0 14px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--text);font-size:14px;line-height:1;white-space:nowrap}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:700}
+.prog{margin:12px auto 0;max-width:420px}
+.ctl{display:grid;grid-template-columns:72px 1fr 64px;gap:10px 12px;align-items:center;max-width:460px;margin:0 auto;font-size:14px}
+.ctl span:first-child{text-align:left}
+.slider{height:6px;border-radius:3px;background:var(--panel2);border:1px solid var(--line);position:relative}
+.slider i{position:absolute;left:0;top:-1px;bottom:-1px;background:var(--accent);border-radius:3px}
+.slider u{position:absolute;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:var(--panel);border:2px solid var(--accent);text-decoration:none}
+.toggle{justify-self:start;display:inline-flex;align-items:center;justify-content:center;height:26px;min-width:56px;padding:0 10px;border-radius:13px;border:1px solid var(--line);font-size:13px;line-height:1;background:var(--panel2);color:var(--sub)}
+.toggle.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:700}
+.badge{display:inline-flex;align-items:center;justify-content:center;height:22px;min-width:22px;padding:0 8px;border-radius:11px;font-size:12px;line-height:1;background:var(--panel2);border:1px solid var(--line);color:var(--sub)}
+.badge.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+
+
+.win.wide{max-width:760px}
+.tg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.tg span{display:inline-flex;align-items:center;justify-content:center;height:24px;min-width:56px;padding:0 10px;font-size:12px;line-height:1;background:var(--panel);color:var(--sub)}
+.tg span.on{background:var(--accent);color:var(--accent-ink);font-weight:700}
+.cells{display:grid;gap:10px}
+.cells.c3{grid-template-columns:repeat(3,1fr)}
+.cells.c7{grid-template-columns:repeat(7,1fr)}
+.cell{display:flex;flex-direction:column;gap:6px;min-width:0}
+.cl{display:flex;flex-direction:column;align-items:center;text-align:center;line-height:1.3}
+.cl b{font-size:13px}
+.cl small,.lab small,.rl small,.kl small{font-size:11px;color:var(--sub);font-weight:400}
+.sel{display:flex;align-items:center;justify-content:center;height:34px;padding:0 6px;border:1px solid var(--line);border-radius:6px;background:var(--panel);font-size:13px;line-height:1;white-space:nowrap}
+.pill{display:inline-flex;align-items:center;justify-content:center;height:26px;min-width:48px;padding:0 10px;border:1px solid var(--line);border-radius:6px;background:var(--panel);font-size:13px;line-height:1;font-variant-numeric:tabular-nums}
+.rs{display:grid;grid-template-columns:96px 1fr 52px;gap:12px;align-items:start;margin-bottom:6px}
+.rs .slider{margin-top:10px}
+.rl{display:flex;flex-direction:column;line-height:1.3;font-size:14px;padding-top:2px}
+.rs .pill{align-self:start}
+.ends{display:grid;grid-template-columns:1fr auto 1fr;font-size:11px;color:var(--sub);margin-top:8px}
+.ends span:first-child{text-align:left}.ends span:nth-child(2){text-align:center}.ends span:last-child{text-align:right}
+.keys{display:grid;grid-template-columns:repeat(14,1fr);gap:6px;margin:18px auto 0;max-width:460px}
+.k{display:flex;align-items:center;justify-content:center;height:46px;border-radius:6px;font-size:14px;font-weight:700;line-height:1;border:1px solid var(--line)}
+.k.b{height:40px;margin-bottom:2px}
+.k.w{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.k.b.off{background:var(--panel2);color:var(--sub);font-weight:500}
+.k.b.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.dial{display:grid;grid-template-columns:1fr 1.5fr 1fr;grid-template-rows:auto auto;gap:12px;align-items:center;justify-items:center}
+.dial .a1{grid-area:1/1}.dial .a2{grid-area:2/1}.dial .a3{grid-area:1/3}.dial .a4{grid-area:2/3}
+.dial .mid{grid-area:1/2/3/3;display:flex;flex-direction:column;align-items:center;gap:8px;width:100%}
+.ring{width:100%;max-width:270px;height:auto}
+.knob{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
+.lab{display:flex;flex-direction:column;line-height:1.3}
+.lab b{font-size:13px}
+.kbar{display:flex;justify-content:space-between;gap:12px;margin-bottom:12px;flex-wrap:wrap}
+.kb{display:flex;flex-direction:column;align-items:center;gap:6px}
+.kl{display:flex;flex-direction:column;align-items:center;line-height:1.3;font-size:13px}
+.mseg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.mseg span{display:inline-flex;align-items:center;justify-content:center;height:28px;padding:0 10px;font-size:12px;line-height:1;background:var(--panel);color:var(--sub);white-space:nowrap}
+.mseg span.on{background:var(--accent);color:var(--accent-ink);font-weight:700}
+.piano{position:relative;height:92px;border:1px solid var(--line);border-radius:4px;overflow:hidden;background:var(--panel)}
+.piano i{position:absolute;top:0;display:block}
+.piano .wk{height:100%;background:#fafaf8;border-right:1px solid #b8b8b2}
+.piano .wk.cur{background:var(--accent)}
+.piano .bk{height:58%;background:#2a2c29;border-radius:0 0 3px 3px;z-index:1}
+.mid-note{margin-top:16px}
+
+/* song prep */
+.split{display:grid;grid-template-columns:200px 1fr;gap:12px}
+.list{display:flex;flex-direction:column;gap:6px}
+.item{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--panel);font-size:14px;min-width:0}
+.item span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item.on{border-color:var(--accent);background:var(--accent-soft)}
+.field{display:grid;grid-template-columns:72px 1fr auto;gap:8px 10px;align-items:center;font-size:14px;margin-bottom:10px}
+.field .box{padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--panel);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
+
+/* setup */
+.steps{display:flex;flex-direction:column;gap:8px}
+.step{display:grid;grid-template-columns:28px 1fr auto;gap:12px;align-items:center;padding:12px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+.step.on{border-color:var(--accent);background:var(--accent-soft)}
+.num{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;background:var(--panel2);border:1px solid var(--line);font-size:13px;font-weight:700;line-height:1}
+.step.on .num{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.step p{font-size:14px;line-height:1.5}
+.step p small{display:block;color:var(--sub);font-size:13px}
+
+/* use steps */
+.use{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.use div{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px}
+.use b{display:block;margin-bottom:4px}
+.use p{font-size:14px;color:var(--sub)}
+kbd{display:inline-flex;align-items:center;justify-content:center;height:22px;padding:0 7px;border:1px solid var(--line);border-radius:5px;background:var(--panel2);font:600 12px/1 inherit;color:var(--text)}
+
+/* table */
+table{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--line);border-radius:8px;font-size:14px}
+th,td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--line)}
+th{background:var(--panel2);font-weight:700}
+tr:last-child td{border-bottom:0}
+td:first-child{white-space:nowrap}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+.two div{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px;font-size:14px}
+.two b{display:block;margin-bottom:6px;font-size:15px}
+.two ul{padding-left:18px}
+
+.q{display:flex;flex-direction:column;gap:12px}
+.q div{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px}
+.q b{display:block;margin-bottom:6px}
+.q p{font-size:14px;color:var(--sub)}
+.q ul{padding-left:18px;font-size:14px}
+footer{margin-top:40px;padding-top:16px;border-top:1px solid var(--line);font-size:13px;color:var(--sub)}
+
+@media (max-width:640px){
+  h1{font-size:28px}
+  header{padding-top:32px}
+  .chain{flex-direction:column;align-items:stretch}
+  .arr{justify-content:center;transform:rotate(90deg);height:18px}
+  .split{grid-template-columns:1fr}
+  .use,.two{grid-template-columns:1fr}
+  .ctl{grid-template-columns:64px 1fr 56px}
+  .field{grid-template-columns:40px minmax(0,1fr) auto;gap:8px}
+  .field .btn{height:30px;padding:0 10px;font-size:13px}
+  .seg div{font-size:19px}
+  .seg small{display:none}
+  .cells.c3{grid-template-columns:repeat(3,1fr);gap:6px}
+  .cells.c7{grid-template-columns:repeat(2,1fr)}
+  .rs{grid-template-columns:72px 1fr 48px;gap:8px}
+  .keys{gap:4px}
+  .k{height:42px;font-size:13px}.k.b{height:36px}
+  .dial{grid-template-columns:1fr 1fr}
+  .dial .mid{grid-area:1/1/2/3}
+  .dial .a1{grid-area:2/1}.dial .a3{grid-area:2/2}.dial .a2{grid-area:3/1}.dial .a4{grid-area:3/2}
+  .kbar{justify-content:center}
+  .piano{height:72px}
+  td:first-child{white-space:normal}
+  th,td{padding:8px 8px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="tag">기획서 · 가제 · 윈도우 11</div>
+  <h1>방구석오인페</h1>
+  <p>게임하다가 키 하나 누르면 노래 모드.</p>
+</header>
+
+<section>
+  <h2>왜 필요한가</h2>
+  <p class="lead">스테레오 믹스로 노래를 보내면 디스코드 친구 목소리까지 같이 들어갑니다. 그래서 내 목소리와 MR만 모으는 통로를 따로 만듭니다.</p>
+  <div class="flow">
+    <div class="row-label">보내는 쪽</div>
+    <div class="chain">
+      <div class="inputs"><div class="node">USB 마이크</div><div class="node">MR 파일</div></div><div class="arr">→</div>
+      <div class="node key">방구석오인페<br>게이트 · 오토튠 · 리버브 · 화음</div><div class="arr">→</div>
+      <div class="node end">VB-Cable<br>(가상 마이크)</div><div class="arr">→</div>
+      <div class="node">디스코드 · 게임 · OBS</div>
+    </div>
+    <div class="row-label">듣는 쪽 (지금 그대로)</div>
+    <div class="chain">
+      <div class="node">게임 · 디스코드 소리</div><div class="arr">→</div>
+      <div class="node">Sonar</div><div class="arr">→</div>
+      <div class="node">헤드폰</div>
+    </div>
+    <p class="note">친구 목소리는 듣는 쪽으로만 가고, 통로에는 들어가지 않습니다.</p>
+  </div>
+</section>
+
+<section>
+  <h2>화면 시안</h2>
+  <p class="lead">창 4개입니다. 말/노래 전환이 메인 창 한가운데 큽니다.</p>
+
+  <!-- 가 -->
+  <div class="win" aria-label="메인 창 시안">
+    <div class="tb"><b>방구석오인페</b><span>트레이 상주</span></div>
+    <div class="body">
+      <div class="plate">
+        <div class="seg"><div>말<small>F10</small></div><div class="on">노래<small>F9</small></div></div>
+        <div class="stat">
+          <div class="meter"><i style="width:62%"></i></div><div class="val">마이크</div>
+          <div>지연 (측정값)</div><div class="val">12 ms</div>
+        </div>
+      </div>
+      <div class="plate">
+        <h4>지금 곡</h4>
+        <div class="song"><span class="t">곡 이름 - 가수</span><span class="btn pri">재생</span><span class="btn">정지</span></div>
+        <div class="prog"><div class="meter"><i style="width:38%"></i></div></div>
+      </div>
+      <div class="plate">
+        <h4>목소리</h4>
+        <div class="ctl">
+          <span>리튠 속도</span><div class="slider"><i style="width:70%"></i><u style="left:70%"></u></div><span class="val">70%</span>
+          <span>키·스케일</span><span class="sel" style="grid-column:2 / 4">C 장조</span>
+          <span>리버브</span><div class="slider"><i style="width:30%"></i><u style="left:30%"></u></div><span class="val">30%</span>
+          <span>화음</span><span class="toggle on">켜짐</span><span></span>
+          <span class="btn" style="grid-column:1 / -1;justify-self:center;margin-top:4px">오토튠 열기</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <p class="cap">(가) 메인 창. 전환·상태 / 곡 / 목소리, 판 3개. 목소리 판에서 오토튠 창을 엽니다.</p>
+
+  <!-- 나 -->
+  <div class="win" style="margin-top:32px" aria-label="곡 준비 시안">
+    <div class="tb"><b>곡 준비</b><span>2차</span></div>
+    <div class="body">
+      <div class="split">
+        <div class="list">
+          <div class="item on"><span>곡 이름 A</span><span class="badge on">화음</span></div>
+          <div class="item"><span>곡 이름 B</span><span class="badge">MR만</span></div>
+          <div class="item"><span>곡 이름 C</span><span class="badge on">화음</span></div>
+          <div class="btn" style="margin-top:4px">곡 추가</div>
+        </div>
+        <div class="plate">
+          <h4>곡 이름 A</h4>
+          <div class="field"><span>MR</span><div class="box">곡A_mr.wav</div><span class="btn">바꾸기</span></div>
+          <div class="field"><span>화음</span><div class="box">곡A_화음.wav</div><span class="btn">바꾸기</span></div>
+          <div class="field" style="margin-bottom:0"><span>키</span><div class="box">0 (원래 키)</div><span class="btn">저장</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <p class="cap">(나) 곡 준비. 곡마다 MR, 화음 트랙, 키를 묶어 저장.</p>
+
+  <!-- 다 -->
+  <div class="win" style="margin-top:32px" aria-label="처음 설정 시안">
+    <div class="tb"><b>처음 설정</b><span>2 / 4</span></div>
+    <div class="body">
+      <div class="steps">
+        <div class="step"><span class="num">1</span><p>마이크 고르기<small>USB 마이크</small></p><span class="badge on">완료</span></div>
+        <div class="step on"><span class="num">2</span><p>가상 케이블 확인<small>VB-Cable이 보이는지 확인합니다</small></p><span class="btn pri">확인</span></div>
+        <div class="step"><span class="num">3</span><p>디스코드·게임 설정<small>입력 장치를 VB-Cable로 바꾸는 법</small></p><span class="badge">대기</span></div>
+        <div class="step"><span class="num">4</span><p>지연 측정<small>버튼 한 번, ms로 표시</small></p><span class="badge">대기</span></div>
+      </div>
+    </div>
+  </div>
+  <p class="cap">(다) 처음 설정. 4단계, 한 단계씩.</p>
+
+  <!-- 라 간단 -->
+  <div class="win" style="margin-top:32px" aria-label="오토튠 창 간단 보기 시안">
+    <div class="tb"><b>오토튠</b><span class="tg"><span class="on">간단</span><span class="">자세히</span></span></div>
+    <div class="body">
+      <div class="plate">
+        <div class="cells c3"><div class="cell"><div class="cl"><b>목소리 종류</b><small>Voice Type</small></div><span class="sel">알토/테너</span></div><div class="cell"><div class="cl"><b>키</b><small>Key</small></div><span class="sel">C</span></div><div class="cell"><div class="cl"><b>스케일</b><small>Scale</small></div><span class="sel">장조</span></div></div>
+      </div>
+      <div class="plate">
+        <div class="rs"><div class="rl"><b>리튠 속도</b><small>Retune Speed</small></div>
+          <div class="trk"><div class="slider"><i style="width:25%"></i><u style="left:25%"></u></div><div class="ends"><span>느림 Slow</span><span>빠름 Fast</span><span>효과음 EFX</span></div></div>
+          <span class="pill">25</span></div>
+        <div class="keys">
+          <span class="k b off" style="grid-column:2 / span 2">C#</span><span class="k b off" style="grid-column:4 / span 2">D#</span><span class="k b off" style="grid-column:8 / span 2">F#</span><span class="k b off" style="grid-column:10 / span 2">G#</span><span class="k b off" style="grid-column:12 / span 2">A#</span>
+          <span class="k w" style="grid-column:1 / span 2">C</span><span class="k w" style="grid-column:3 / span 2">D</span><span class="k w" style="grid-column:5 / span 2">E</span><span class="k w" style="grid-column:7 / span 2">F</span><span class="k w" style="grid-column:9 / span 2">G</span><span class="k w" style="grid-column:11 / span 2">A</span><span class="k w" style="grid-column:13 / span 2">B</span>
+        </div>
+        <div class="rs" style="margin-top:14px;margin-bottom:0"><div class="rl"><b>휴머나이즈</b><small>Humanize</small></div>
+          <div class="trk"><div class="slider"><i style="width:25%"></i><u style="left:25%"></u></div></div>
+          <span class="pill">25</span></div>
+      </div>
+    </div>
+  </div>
+  <p class="cap">(라) 오토튠 창, 간단 보기. 음 12개를 눌러 켜고 끄고, 리튠 속도로 티 나는 정도를 정합니다.</p>
+
+  <!-- 라 자세히 -->
+  <div class="win wide" style="margin-top:32px" aria-label="오토튠 창 자세히 보기 시안">
+    <div class="tb"><b>오토튠</b><span class="tg"><span class="">간단</span><span class="on">자세히</span></span></div>
+    <div class="body">
+      <div class="plate">
+        <div class="cells c7"><div class="cell"><div class="cl"><b>목소리 종류</b><small>Input Type</small></div><span class="sel">알토/테너</span></div><div class="cell"><div class="cl"><b>키</b><small>Key</small></div><span class="sel">C</span></div><div class="cell"><div class="cl"><b>스케일</b><small>Scale</small></div><span class="sel">장조</span></div><div class="cell"><div class="cl"><b>트랜스포즈</b><small>Transpose</small></div><span class="sel">0</span></div><div class="cell"><div class="cl"><b>디튠</b><small>Detune</small></div><span class="sel">440.0 Hz</span></div><div class="cell"><div class="cl"><b>트래킹</b><small>Tracking</small></div><span class="sel">50</span></div><div class="cell"><div class="cl"><b>포먼트 · 스로트</b><small>Formant · Throat</small></div><span class="sel">켜짐 · 100</span></div></div>
+      </div>
+      <div class="plate">
+        <div class="dial">
+          <div class="knob a1"><svg viewBox="0 0 80 80" width="76" height="76" aria-hidden="true"><circle cx="40" cy="40" r="30" fill="none" stroke="var(--line)" stroke-width="6" stroke-linecap="round" stroke-dasharray="141.4 188.5" transform="rotate(135 40 40)"/><circle cx="40" cy="40" r="30" fill="none" stroke="var(--accent)" stroke-width="6" stroke-linecap="round" stroke-dasharray="28.3 188.5" transform="rotate(135 40 40)"/><circle cx="40" cy="40" r="19" fill="var(--panel)" stroke="var(--line)" stroke-width="1.5"/><line x1="40" y1="40" x2="40" y2="24" stroke="var(--text)" stroke-width="3" stroke-linecap="round" transform="rotate(-81.0 40 40)"/></svg><div class="lab"><b>리튠 속도</b><small>Retune Speed</small></div><span class="pill">20</span></div>
+          <div class="knob a2"><svg viewBox="0 0 80 80" width="76" height="76" aria-hidden="true"><circle cx="40" cy="40" r="30" fill="none" stroke="var(--line)" stroke-width="6" stroke-linecap="round" stroke-dasharray="141.4 188.5" transform="rotate(135 40 40)"/><circle cx="40" cy="40" r="30" fill="none" stroke="var(--accent)" stroke-width="6" stroke-linecap="round" stroke-dasharray="0.0 188.5" transform="rotate(135 40 40)"/><circle cx="40" cy="40" r="19" fill="var(--panel)" stroke="var(--line)" stroke-width="1.5"/><line x1="40" y1="40" x2="40" y2="24" stroke="var(--text)" stroke-width="3" stroke-linecap="round" transform="rotate(-135.0 40 40)"/></svg><div class="lab"><b>플렉스 튠</b><small>Flex-Tune</small></div><span class="pill">0</span></div>
+          <div class="mid"><svg viewBox="0 0 270 270" class="ring" role="img" aria-label="지금 잡힌 음 D, 음 이탈 눈금"><circle cx="135" cy="135" r="98" fill="none" stroke="var(--line)" stroke-width="1.5"/><line x1="59.9" y1="198.0" x2="67.6" y2="191.6" stroke="var(--sub)" stroke-width="1.6"/><line x1="47.7" y1="179.5" x2="53.0" y2="176.8" stroke="var(--sub)" stroke-width="1"/><line x1="39.9" y1="158.7" x2="45.7" y2="157.3" stroke="var(--sub)" stroke-width="1"/><line x1="37.0" y1="136.7" x2="43.0" y2="136.6" stroke="var(--sub)" stroke-width="1"/><line x1="39.1" y1="114.6" x2="45.0" y2="115.9" stroke="var(--sub)" stroke-width="1"/><line x1="46.2" y1="93.6" x2="55.2" y2="97.8" stroke="var(--sub)" stroke-width="1.6"/><line x1="57.8" y1="74.7" x2="62.5" y2="78.4" stroke="var(--sub)" stroke-width="1"/><line x1="73.3" y1="58.8" x2="77.1" y2="63.5" stroke="var(--sub)" stroke-width="1"/><line x1="92.0" y1="46.9" x2="94.7" y2="52.3" stroke="var(--sub)" stroke-width="1"/><line x1="113.0" y1="39.5" x2="114.3" y2="45.4" stroke="var(--sub)" stroke-width="1"/><line x1="135.0" y1="37.0" x2="135.0" y2="47.0" stroke="var(--sub)" stroke-width="1.6"/><line x1="157.0" y1="39.5" x2="155.7" y2="45.4" stroke="var(--sub)" stroke-width="1"/><line x1="178.0" y1="46.9" x2="175.3" y2="52.3" stroke="var(--sub)" stroke-width="1"/><line x1="196.7" y1="58.8" x2="192.9" y2="63.5" stroke="var(--sub)" stroke-width="1"/><line x1="212.2" y1="74.7" x2="207.5" y2="78.4" stroke="var(--sub)" stroke-width="1"/><line x1="223.8" y1="93.6" x2="214.8" y2="97.8" stroke="var(--sub)" stroke-width="1.6"/><line x1="230.9" y1="114.6" x2="225.0" y2="115.9" stroke="var(--sub)" stroke-width="1"/><line x1="233.0" y1="136.7" x2="227.0" y2="136.6" stroke="var(--sub)" stroke-width="1"/><line x1="230.1" y1="158.7" x2="224.3" y2="157.3" stroke="var(--sub)" stroke-width="1"/><line x1="222.3" y1="179.5" x2="217.0" y2="176.8" stroke="var(--sub)" stroke-width="1"/><line x1="210.1" y1="198.0" x2="202.4" y2="191.6" stroke="var(--sub)" stroke-width="1.6"/><text x="46.9" y="208.9" text-anchor="middle" dominant-baseline="central" font-size="11" fill="var(--sub)">-100</text><text x="30.8" y="86.4" text-anchor="middle" dominant-baseline="central" font-size="11" fill="var(--sub)">-50</text><text x="135.0" y="20.0" text-anchor="middle" dominant-baseline="central" font-size="11" fill="var(--sub)">0</text><text x="239.2" y="86.4" text-anchor="middle" dominant-baseline="central" font-size="11" fill="var(--sub)">+50</text><text x="223.1" y="208.9" text-anchor="middle" dominant-baseline="central" font-size="11" fill="var(--sub)">+100</text><line x1="112.4" y1="54.1" x2="106.5" y2="32.9" stroke="var(--accent)" stroke-width="4" stroke-linecap="round"/><circle cx="135" cy="135" r="66" fill="var(--panel2)" stroke="var(--accent)" stroke-width="2"/><text x="135" y="127" text-anchor="middle" dominant-baseline="central" font-size="64" font-weight="700" fill="var(--accent)">D</text><text x="135" y="175" text-anchor="middle" dominant-baseline="central" font-size="12" fill="var(--sub)">-12 센트</text></svg><span class="btn">홀드 Hold</span></div>
+          <div class="knob a3"><svg viewBox="0 0 80 80" width="76" height="76" aria-hidden="true"><circle cx="40" cy="40" r="30" fill="none" stroke="var(--line)" stroke-width="6" stroke-linecap="round" stroke-dasharray="141.4 188.5" transform="rotate(135 40 40)"/><circle cx="40" cy="40" r="30" fill="none" stroke="var(--accent)" stroke-width="6" stroke-linecap="round" stroke-dasharray="0.0 188.5" transform="rotate(135 40 40)"/><circle cx="40" cy="40" r="19" fill="var(--panel)" stroke="var(--line)" stroke-width="1.5"/><line x1="40" y1="40" x2="40" y2="24" stroke="var(--text)" stroke-width="3" stroke-linecap="round" transform="rotate(-135.0 40 40)"/></svg><div class="lab"><b>휴머나이즈</b><small>Humanize</small></div><span class="pill">0</span></div>
+          <div class="knob a4"><svg viewBox="0 0 80 80" width="76" height="76" aria-hidden="true"><circle cx="40" cy="40" r="30" fill="none" stroke="var(--line)" stroke-width="6" stroke-linecap="round" stroke-dasharray="141.4 188.5" transform="rotate(135 40 40)"/><circle cx="40" cy="40" r="30" fill="none" stroke="var(--accent)" stroke-width="6" stroke-linecap="round" stroke-dasharray="0.0 188.5" transform="rotate(135 40 40)"/><circle cx="40" cy="40" r="19" fill="var(--panel)" stroke="var(--line)" stroke-width="1.5"/><line x1="40" y1="40" x2="40" y2="24" stroke="var(--text)" stroke-width="3" stroke-linecap="round" transform="rotate(-135.0 40 40)"/></svg><div class="lab"><b>내추럴 비브라토</b><small>Natural Vibrato</small></div><span class="pill">0.0</span></div>
+        </div>
+      </div>
+      <div class="plate">
+        <div class="kbar"><div class="kb"><span class="kl"><b>건반 편집</b><small>Keyboard Edit</small></span><span class="mseg"><span class="on">제외 Remove</span><span class="">우회 Bypass</span></span></div><div class="kb"><span class="kl"><b>건반 방식</b><small>Keyboard Mode</small></span><span class="mseg"><span class="on">래치 Latch</span><span class="">모멘터리 Momentary</span></span></div></div>
+        <div class="piano" aria-label="피아노 건반, 지금 음 D 표시"><i class="wk" style="left:0.0000%;width:4.7619%"></i><i class="wk" style="left:4.7619%;width:4.7619%"></i><i class="wk" style="left:9.5238%;width:4.7619%"></i><i class="wk" style="left:14.2857%;width:4.7619%"></i><i class="wk" style="left:19.0476%;width:4.7619%"></i><i class="wk" style="left:23.8095%;width:4.7619%"></i><i class="wk" style="left:28.5714%;width:4.7619%"></i><i class="wk" style="left:33.3333%;width:4.7619%"></i><i class="wk cur" style="left:38.0952%;width:4.7619%"></i><i class="wk" style="left:42.8571%;width:4.7619%"></i><i class="wk" style="left:47.6190%;width:4.7619%"></i><i class="wk" style="left:52.3810%;width:4.7619%"></i><i class="wk" style="left:57.1429%;width:4.7619%"></i><i class="wk" style="left:61.9048%;width:4.7619%"></i><i class="wk" style="left:66.6667%;width:4.7619%"></i><i class="wk" style="left:71.4286%;width:4.7619%"></i><i class="wk" style="left:76.1905%;width:4.7619%"></i><i class="wk" style="left:80.9524%;width:4.7619%"></i><i class="wk" style="left:85.7143%;width:4.7619%"></i><i class="wk" style="left:90.4762%;width:4.7619%"></i><i class="wk" style="left:95.2381%;width:4.7619%"></i><i class="bk" style="left:3.3333%;width:2.8571%"></i><i class="bk" style="left:8.0952%;width:2.8571%"></i><i class="bk" style="left:17.6190%;width:2.8571%"></i><i class="bk" style="left:22.3810%;width:2.8571%"></i><i class="bk" style="left:27.1429%;width:2.8571%"></i><i class="bk" style="left:36.6667%;width:2.8571%"></i><i class="bk" style="left:41.4286%;width:2.8571%"></i><i class="bk" style="left:50.9524%;width:2.8571%"></i><i class="bk" style="left:55.7143%;width:2.8571%"></i><i class="bk" style="left:60.4762%;width:2.8571%"></i><i class="bk" style="left:70.0000%;width:2.8571%"></i><i class="bk" style="left:74.7619%;width:2.8571%"></i><i class="bk" style="left:84.2857%;width:2.8571%"></i><i class="bk" style="left:89.0476%;width:2.8571%"></i><i class="bk" style="left:93.8095%;width:2.8571%"></i></div>
+      </div>
+    </div>
+  </div>
+  <p class="cap">(라) 오토튠 창, 자세히 보기. 지금 잡힌 음(D)과 음 이탈을 가운데 크게 보여 줍니다.</p>
+</section>
+
+<section>
+  <h2>게임 중에 쓰는 법</h2>
+  <p class="lead">게임 화면을 떠나지 않습니다.</p>
+  <div class="use">
+    <div><b>1. 평소</b><p>말 모드. 목소리는 그대로 나가고 잡음만 걸러집니다.</p></div>
+    <div><b>2. <kbd>F9</kbd></b><p>노래 모드로 바뀝니다. MR을 틀고 부릅니다. 튠과 리버브가 켜집니다.</p></div>
+    <div><b>3. <kbd>F10</kbd></b><p>말 모드로 돌아옵니다. 노래와 MR이 멈춥니다.</p></div>
+  </div>
+</section>
+
+<section>
+  <h2>만들 범위</h2>
+  <p class="lead">1차로 노래가 되게 만들고, 2차에 편의를 더합니다.</p>
+  <table>
+    <thead><tr><th>1차</th><th>2차</th></tr></thead>
+    <tbody>
+      <tr><td>마이크 → 게이트 → 오토튠 → 리버브 → VB-Cable</td><td>곡 묶음 (MR + 화음 트랙 + 키)</td></tr>
+      <tr><td>MR 파일 재생</td><td>실시간 화음 (3도·5도 위)</td></tr>
+      <tr><td>말·노래 전환 단축키, 트레이</td><td>유튜브 등 다른 소리를 박자 맞춰 보내기</td></tr>
+      <tr><td>지연 측정 버튼 (ms)</td><td></td></tr>
+      <tr><td>처음 설정 안내</td><td></td></tr>
+      <tr><td>오토튠 창 (간단 / 자세히)</td><td></td></tr>
+    </tbody>
+  </table>
+  <div class="two">
+    <div><b>직접 안 만드는 것</b><ul><li>가상 마이크 드라이버. VB-Audio의 기부형(donationware) VB-CABLE을 씁니다.</li><li>그래프 모드. 녹음한 뒤 손으로 고치는 화면이라 라이브에 쓰지 않습니다.</li></ul></div>
+    <div><b>직접 해 주셔야 하는 것</b><ul><li>불러 보고 지연과 음색이 괜찮은지 판정</li></ul></div>
+  </div>
+  <p class="note" style="text-align:left"><b>음정 보정:</b> 직접 만듭니다. 리튠 속도로 티 나는 튠부터 자연스러운 보정까지 맞춥니다. 상용 오토튠과 품질이 같다고 장담하지 못하니 불러 보고 판정합니다. 가지고 계신 오토튠 플러그인(VST3)이 있으면 대신 불러 쓸 수도 있습니다.</p>
+  <p class="note" style="text-align:left">기술: 윈도우 앱(C++/JUCE), 저지연 윈도우 오디오, VST3 플러그인 불러 쓰기.</p>
+</section>
+
+<section>
+  <h2>정할 것 3가지</h2>
+  <p class="lead">답해 주시면 그대로 만듭니다.</p>
+  <div class="q">
+    <div><b>1. 전환 단축키</b><p>F9 노래 / F10 말로 괜찮은가요? 게임이 이미 쓰는 키면 알려 주세요.</p></div>
+    <div><b>2. 주로 하는 게임</b><p>보이스챗 설정 안내에 넣을 게임 이름을 알려 주세요.</p></div>
+    <div><b>3. 리튠 속도 기본값</b>
+      <ul><li>빠르게 (티 나게)</li><li>느리게 (자연스럽게)</li></ul></div>
+  </div>
+</section>
+
+<footer>방구석오인페 기획서 · 구현 전 단계</footer>
+</div>
+</body>
+</html>

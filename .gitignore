@@ -1,0 +1,11 @@
+node_modules/
+*.log
+.DS_Store
+Thumbs.db
+build/
+out/
+docs/ref/
+/JUCE/
+
+# release zips (release/make_release.py)
+출력/
